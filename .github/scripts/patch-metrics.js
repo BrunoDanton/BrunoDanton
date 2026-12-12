@@ -733,8 +733,9 @@ const IGNORED_PATH_REGEX = String.raw`/(?:^|\/)(?:\.venv|venv|env|\.virtualenv|n
       }
     }`,
     `    for (const edition of commit.editions) {
-      //Guess file language with linguist
-      const {files: {results: files}, languages: {results: languages}, unknown} = await linguist(edition.path, {fileContent: edition.patch})
+      //Guess file language with linguist (strip diff +/- markers so heuristics like Verilog match cleanly)
+      const cleanContent = edition.patch.split("\\n").filter(l => !/^@@/.test(l)).map(l => l.replace(/^[+-]/, "")).join("\\n")
+      const {files: {results: files}, languages: {results: languages}, unknown} = await linguist(edition.path, {fileContent: cleanContent})
       Object.assign(cache.files, files)
       Object.assign(cache.languages, languages)
       if (!(edition.path in cache.files))
