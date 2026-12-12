@@ -8,54 +8,23 @@ on:
 jobs:
   github-metrics:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
     steps:
-      - name: Verify access to DietIA
-        continue-on-error: true
-        run: |
-          echo "Testando se METRICS_TOKEN consegue acessar Danton-org/DietIA..."
-          git clone --depth 1 "https://x-access-token:${{ secrets.METRICS_TOKEN }}@github.com/Danton-org/DietIA.git" test-dietia || echo "ATENCAO: Falha ao clonar DietIA com o METRICS_TOKEN atual!"
-          if [ -d "test-dietia" ]; then
-            echo "SUCESSO: Repositorio Danton-org/DietIA clonado com sucesso!"
-            rm -rf test-dietia
-          fi
-      - name: Patch metrics image for private repositories
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Patch metrics image for real contributions and fast analysis
         run: |
           docker pull ghcr.io/lowlighter/metrics:v3.35-beta
-          cat << 'EOF' > patch.js
-          const fs = require('fs');
-
-          // 1. Patch private repository clone authentication
-          const file = '/metrics/source/plugins/languages/analyzer/analyzer.mjs';
-          if (fs.existsSync(file)) {
-            let c = fs.readFileSync(file, 'utf8');
-            c = c.replace('let url = /^https?:\\/\\//.test(repo) ? repo : `https://github.com/${repo}`', 'let url = /^https?:\\/\\//.test(repo) ? repo : `https://${process.env.INPUT_TOKEN}@github.com/${repo}`');
-            fs.writeFileSync(file, c, 'utf8');
-            console.log('Patched analyzer.mjs successfully!');
-          }
-
-          // 2. Patch indepth commit filtering and ignore vendor/venv
-          const indepthFile = '/metrics/source/plugins/languages/analyzer/indepth.mjs';
-          if (fs.existsSync(indepthFile)) {
-            let indepth = fs.readFileSync(indepthFile, 'utf8');
-            // Disable git log --grep so other members' commits mentioning author are not falsely added
-            indepth = indepth.replace(/git log --grep=[\s\S]*?--no-merges/g, 'true');
-            // Ignore virtual environments, vendor, and dependencies
-            indepth = indepth.replace(
-              'if (this.markers.file.test(line)) {',
-              'if (this.markers.file.test(line)) {\n            const fileRel = line.match(this.markers.file)?.groups?.file || "";\n            if (/(\\.venv|venv|node_modules|site-packages)[\\/\\\\]/i.test(fileRel)) { edition = null; return; }'
-            );
-            fs.writeFileSync(indepthFile, indepth, 'utf8');
-            console.log('Patched indepth.mjs successfully!');
-          }
-          EOF
           cat << 'EOF' > Dockerfile
           FROM ghcr.io/lowlighter/metrics:v3.35-beta
-          COPY patch.js /patch.js
-          RUN node /patch.js && rm /patch.js
+          COPY .github/scripts/patch-metrics.js /patch-metrics.js
+          RUN node /patch-metrics.js && rm /patch-metrics.js
           EOF
           docker build -t metrics:3.35.0-beta .
+          rm -f Dockerfile
 
       - uses: lowlighter/metrics@master
         with:
@@ -68,14 +37,14 @@ jobs:
           config_timezone: America/Maceio
 
           repositories: 100
-
-          repositories_affiliations: owner, collaborator
+          repositories_affiliations: owner
 
           debug: yes
           config_animations: no
 
           plugin_languages: yes
-          plugin_languages_analysis_timeout: 15
+          plugin_languages_analysis_timeout: 10
+          plugin_languages_analysis_timeout_repositories: 5
           plugin_languages_categories: markup, programming
           plugin_languages_threshold: 0%
           plugin_languages_details: bytes-size, percentage, lines
@@ -83,7 +52,7 @@ jobs:
 
           plugin_languages_indepth: yes
           commits_authoring: danton.carneiro@dcomp.ufs.br, BrunoDanton, Bruno Danton
-          plugin_languages_indepth_custom: Danton-org/DietIA@0.1/master
+          plugin_languages_indepth_custom: Danton-org/DietIA@0.1/master, DavissonC/Desempacote-Projeto-PF
 
           plugin_achievements: no
           plugin_achievements_threshold: C
