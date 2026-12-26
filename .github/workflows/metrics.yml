@@ -33,7 +33,7 @@ jobs:
 
           user: BrunoDanton
           template: classic
-          base: header, activity, community, repositories, metadata
+          base: activity
           config_timezone: America/Maceio
 
           repositories: 100
@@ -47,24 +47,12 @@ jobs:
           plugin_languages_analysis_timeout_repositories: 5
           plugin_languages_categories: markup, programming
           plugin_languages_threshold: 0%
-          plugin_languages_details: bytes-size, percentage, lines
-          plugin_languages_sections: most-used, recently-used
+          plugin_languages_details: percentage
+          plugin_languages_sections: most-used
+          plugin_languages_limit: 4
 
           plugin_languages_indepth: yes
           commits_authoring: danton.carneiro@dcomp.ufs.br, BrunoDanton, Bruno Danton
           plugin_languages_indepth_custom: Danton-org/DietIA@0.1/master, DavissonC/Desempacote-Projeto-PF
-
-          plugin_achievements: no
-          plugin_achievements_threshold: C
-
-          plugin_isocalendar: yes
-          plugin_isocalendar_duration: full-year
-
-          plugin_lines: yes
-
-          plugin_followup: yes
-          plugin_followup_sections: user, repositories
-
-          plugin_notable: yes
 
           filename: github-metrics.svg

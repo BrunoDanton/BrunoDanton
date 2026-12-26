@@ -16,6 +16,6 @@ Fundador da [Danton-org](https://github.com/Danton-org) · Assessor técnico na 
 <details>
 <summary>Métricas do GitHub</summary>
 
-![Atividade, repositórios, linguagens e calendário de contribuições de Bruno Danton](./github-metrics.svg)
+![Atividade e linguagens mais usadas de Bruno Danton](./github-metrics.svg)
 
 </details>
