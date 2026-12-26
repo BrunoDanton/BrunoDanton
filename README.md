@@ -2,7 +2,7 @@
 
 Estudo Engenharia da Computação na UFS e desenvolvo sistemas de backend, aplicações com IA e jogos.
 
-Fundador da [DietIA-org](https://github.com/DietIA-org) · Assessor técnico na [WASD](https://github.com/wasd-ufs) · Trainee na [Softeam](https://github.com/softeam-org)
+Fundador do [DietIA](https://github.com/DietIA-org) · Assessor técnico na [WASD](https://github.com/wasd-ufs) · Trainee na [Softeam](https://github.com/softeam-org)
 
 [LinkedIn](https://www.linkedin.com/in/bruno-danton-carneiro-silva-b5467b381/) · [E-mail](mailto:danton.carneiro@dcomp.ufs.br)
 
